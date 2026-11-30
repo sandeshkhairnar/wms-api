@@ -2,6 +2,7 @@ import os
 import sys
 from pathlib import Path
 from datetime import timedelta
+import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -56,19 +57,27 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'wms_project.wsgi.application'
 
-# Support SQLITE_PATH per evaluation specification
-sqlite_path = os.environ.get('SQLITE_PATH')
-if sqlite_path:
-    db_name = Path(sqlite_path).resolve()
-else:
-    db_name = BASE_DIR / 'db.sqlite3'
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': db_name,
+# Database Configuration:
+# - Hosted deployment / Production: Uses DATABASE_URL (e.g. Neon PostgreSQL)
+# - Local evaluation / Testing: Uses SQLite, honouring SQLITE_PATH per specification
+database_url = os.environ.get('DATABASE_URL')
+if database_url:
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=database_url,
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
     }
-}
+else:
+    sqlite_path = os.environ.get('SQLITE_PATH')
+    db_name = Path(sqlite_path).resolve() if sqlite_path else BASE_DIR / 'db.sqlite3'
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': db_name,
+        }
+    }
 
 AUTH_USER_MODEL = 'users.User'
 
