@@ -90,4 +90,16 @@ The repository includes `evaluation.json`:
 - **Auditor:** `demo_auditor`
 - **Technician:** `demo_technician`
 
-*(Passwords are supplied via environment variables during local evaluation and through the submission form for hosted deployment. Hosted passwords are never checked into git).*
+*(Passwords are supplied via environment variables during local evaluation and through the submission form for hosted deployment. ).*
+
+---
+
+## Material Differences: Local Evaluation vs. Hosted Deployment
+
+| Aspect | Local Evaluation | Hosted Deployment (Render + Neon) |
+|---|---|---|
+| **Database** | SQLite (`SQLITE_PATH` or `db.sqlite3`) | Managed PostgreSQL on Neon (`DATABASE_URL`) |
+| **App Server** | `python manage.py runserver 127.0.0.1:<port> --noreload` | `gunicorn wms_project.wsgi:application` |
+| **Debug Mode** | `DJANGO_DEBUG=True` (default) | `DJANGO_DEBUG=False` |
+| **Row Locking** | SQLite treats `select_for_update()` as a no-op | PostgreSQL enforces row locks inside `@transaction.atomic` |
+| **Cold Starts** | None | Render free tier sleeps after inactivity (~30–50s wake-up) |

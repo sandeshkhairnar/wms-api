@@ -133,7 +133,7 @@ class UnloadPalletView(APIView):
             )
 
         try:
-            location = Location.objects.select_for_update().select_related('pallet').get(code=code)
+            location = Location.objects.select_for_update().get(code=code)
         except Location.DoesNotExist:
             return Response({"detail": f"Location {code} does not exist."}, status=status.HTTP_404_NOT_FOUND)
 
