@@ -1,7 +1,7 @@
 from django.db import models
 
 class Pallet(models.Model):
-    pallet_number = models.CharField(max_length=64, unique=True)
+    pallet_number = models.CharField(max_length=64, db_index=True)
     barcode = models.CharField(max_length=64)
     item_name = models.CharField(max_length=128)
     quantity = models.PositiveIntegerField()

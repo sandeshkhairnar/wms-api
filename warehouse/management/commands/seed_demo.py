@@ -94,18 +94,19 @@ class Command(BaseCommand):
 
         for p_data in initial_pallets_data:
             loc = Location.objects.get(code=p_data["code"])
-            pallet, created = Pallet.objects.get_or_create(
-                pallet_number=p_data["pallet_number"],
-                defaults={
-                    "barcode": p_data["barcode"],
-                    "item_name": p_data["item_name"],
-                    "quantity": p_data["quantity"],
-                    "is_in_stock": True,
-                }
-            )
-            if not loc.pallet:
-                loc.pallet = pallet
-                loc.save()
+            if loc.pallet:
+                continue
+            pallet = Pallet.objects.filter(pallet_number=p_data["pallet_number"], is_in_stock=True).first()
+            if not pallet:
+                pallet = Pallet.objects.create(
+                    pallet_number=p_data["pallet_number"],
+                    barcode=p_data["barcode"],
+                    item_name=p_data["item_name"],
+                    quantity=p_data["quantity"],
+                    is_in_stock=True,
+                )
+            loc.pallet = pallet
+            loc.save()
 
         # 5. Seed 7 days of occupancy history (past 7 days ending today)
         today = date.today()
